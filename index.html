@@ -5,225 +5,384 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Polígonos Industriales de Fayón — Ayuntamiento de Fayón</title>
   <link rel="icon" type="image/png" href="./maps/images/Ayun_Faio.png">
-  <meta name="description" content="Plano interactivo de los polígonos industriales Vintem y Bugarrech de Fayón: parcelas y clasificación urbanística.">
+  <meta name="description" content="Visor de suelo industrial de Fayón: parcelas del polígono Vintem y zonas del polígono Bugarrech.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
   <style>
+    /* Idea rectora: "el escudo ya es un plano" — el ajedrezado rojo y pardo del escudo de Fayón se lee como parcelas.
+       Paleta sacada del escudo: blanco roto (base) · tinta (estructura) · rojo heráldico (Vintem, acento) · pardo (Bugarrech) · gris piedra (mapa). */
     :root {
-      --base:        #FFF8EC;
-      --base-mid:    #F0E6D3;
-      --estructura:  #1A1A1A;
-      --accent:      #C8A96E;
-      --accent-dark: #A8864E;
-      --white:       #FFFFFF;
-      --text:        #1A1A1A;
-      --text-soft:   #5A5250;
-      --border:      rgba(200,169,110,.25);
-      --border-mid:  rgba(200,169,110,.45);
+      --base:      #FAFAF8;
+      --tinta:     #1E1A19;
+      --tinta-2:   #141110;
+      --rojo:      #9B2C2C;
+      --rojo-osc:  #7E141C;
+      --pardo:     #A88476;
+      --piedra:    #E9E8E6;
+      --texto-2:   #5E5550;
+      --linea:     rgba(30,26,25,.12);
+      --blanco:    #FFFFFF;
 
-      --font-display: 'Playfair Display', 'Palatino Linotype', Georgia, serif;
-      --font-body:    'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+      --f-display: 'Bricolage Grotesque', Georgia, serif;
+      --f-body:    'IBM Plex Sans', 'Segoe UI', sans-serif;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+    *, *::before, *::after { box-sizing: border-box; }
     body {
-      font-family: var(--font-body);
+      margin: 0;
+      font-family: var(--f-body);
       background: var(--base);
-      color: var(--text);
+      color: var(--tinta);
       line-height: 1.6;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
+    a { color: var(--rojo); }
+    a:hover { color: var(--rojo-osc); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
 
-    .wrap {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 clamp(1rem, 5vw, 3rem);
+    /* Franja ajedrezada */
+    .franja { height: 8px; background: repeating-linear-gradient(90deg, var(--rojo) 0 16px, var(--pardo) 16px 32px); }
+
+    /* Cabecera */
+    header { border-bottom: 1px solid var(--linea); }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
+    .marca { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; }
+    .marca img { height: 50px; width: auto; }
+    .marca small { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-2); line-height: 1.2; }
+    .marca strong { display: block; font-family: var(--f-display); font-weight: 800; font-size: 18px; line-height: 1.2; }
+    nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; text-decoration: none; color: var(--tinta); font-weight: 500; font-size: 15px; }
+    nav a:hover { background: var(--piedra); color: var(--tinta); }
+
+    /* Zona principal */
+    main { flex: 1; }
+    .portada { display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch; padding-top: 48px; padding-bottom: 56px; }
+    .lateral { flex: 1 1 340px; max-width: 420px; display: flex; flex-direction: column; gap: 32px; }
+    .ajedrez { display: grid; grid-template-columns: repeat(3, 18px); gap: 3px; }
+    .ajedrez span { height: 18px; background: var(--rojo); }
+    .ajedrez span:nth-child(even) { background: var(--pardo); }
+    .antetitulo { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--rojo); }
+    h1 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(44px, 6vw, 72px); line-height: .92; letter-spacing: -0.035em; }
+    .entradilla { margin: -8px 0 0; font-size: 18px; line-height: 1.65; color: var(--texto-2); max-width: 38ch; }
+
+    .tarjetas { display: flex; flex-direction: column; gap: 16px; }
+    .tarjeta {
+      display: flex; align-items: center; gap: 16px; width: 100%;
+      padding: 16px; min-height: 84px; border-radius: 6px;
+      border: 2px solid var(--linea); background: transparent;
+      font: inherit; color: var(--tinta); text-align: left; cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
     }
+    .tarjeta:hover { border-color: rgba(30,26,25,.3); }
+    .tarjeta[aria-pressed="true"] { background: var(--blanco); box-shadow: 0 10px 28px rgba(30,26,25,.08); }
+    .tarjeta[data-poligono="vintem"][aria-pressed="true"] { border-color: var(--rojo); }
+    .tarjeta[data-poligono="bugarrech"][aria-pressed="true"] { border-color: var(--pardo); }
+    .tarjeta .num { width: 52px; height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--f-display); font-weight: 800; font-size: 20px; }
+    .tarjeta[data-poligono="vintem"] .num { background: var(--rojo); color: var(--blanco); }
+    .tarjeta[data-poligono="bugarrech"] .num { background: var(--pardo); color: var(--tinta); }
+    .tarjeta .nombre { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.1; }
+    .tarjeta .desc { display: block; font-size: 15px; line-height: 1.5; color: var(--texto-2); margin-top: 4px; }
 
-    header {
-      background: var(--white);
-      border-bottom: 3px solid var(--accent);
+    .descarga { display: flex; flex-direction: column; gap: 8px; }
+    .cta {
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+      min-height: 48px; padding: 14px 32px; border-radius: 6px;
+      background: var(--rojo); color: var(--blanco);
+      font-weight: 600; font-size: 16px; letter-spacing: .01em; text-decoration: none;
+      transition: transform .15s ease, box-shadow .15s ease;
     }
+    .cta:hover { color: var(--blanco); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(155,44,44,.28); }
+    .cta svg { width: 18px; height: 18px; }
+    .descarga small { font-size: 13px; color: var(--texto-2); }
 
-    .header-inner {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
+    .leyenda { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--linea); display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--texto-2); }
+    .leyenda span { display: flex; align-items: center; gap: 8px; }
+    .leyenda i { width: 14px; height: 14px; display: inline-block; }
+
+    /* Mapa */
+    .mapa { flex: 999 1 560px; min-width: 0; }
+    .mapa-marco { position: relative; height: 780px; border-radius: 6px; overflow: hidden; background: var(--piedra); border: 1px solid var(--linea); }
+    .mapa-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+    .buscador { position: absolute; top: 16px; left: 64px; width: min(440px, calc(100% - 128px)); z-index: 5; }
+    .buscador form { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px 0 16px; background: var(--blanco); border-radius: 8px; box-shadow: 0 6px 20px rgba(30,26,25,.14); }
+    .buscador svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .buscador input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px; color: var(--tinta); }
+    .buscador input::placeholder { color: #7A716C; }
+    .buscador form:focus-within { box-shadow: 0 0 0 3px rgba(155,44,44,.35), 0 6px 20px rgba(30,26,25,.14); }
+    .buscador button[type="submit"] { height: 40px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--tinta); color: var(--blanco); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .resultados { list-style: none; margin: 8px 0 0; padding: 8px; background: var(--blanco); border-radius: 8px; box-shadow: 0 12px 32px rgba(30,26,25,.18); max-height: 320px; overflow-y: auto; }
+    .resultados[hidden] { display: none; }
+    .resultados button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; border: 0; border-radius: 6px; background: transparent; font: inherit; color: var(--tinta); text-align: left; cursor: pointer; }
+    .resultados button:hover, .resultados button:focus-visible { background: #F3F2F0; }
+    .resultados b { font-weight: 600; }
+    .resultados span { font-size: 13px; color: var(--texto-2); }
+    .resultados .vacio { padding: 12px 16px; font-size: 14px; color: var(--texto-2); }
+
+    /* Cómo se usa */
+    .como { background: var(--tinta); color: var(--blanco); }
+    .como-inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; padding-top: 56px; padding-bottom: 56px; }
+    .como h2 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: 36px; line-height: 1; letter-spacing: -0.02em; }
+    .paso { display: flex; flex-direction: column; gap: 16px; }
+    .paso b { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-family: var(--f-display); font-weight: 800; font-size: 28px; background: var(--rojo); }
+    .paso:nth-of-type(2) b { background: var(--pardo); color: var(--tinta); }
+    .paso p { margin: 0; font-size: 16px; line-height: 1.6; color: #D8D3D0; }
+
+    /* Pie */
+    footer { background: var(--tinta-2); color: #C9C3BF; font-size: 14px; }
+    .pie-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
+    .pie-inner img { height: 32px; width: auto; }
+    .redes { margin-left: auto; display: flex; gap: 8px; }
+    .redes a { width: 44px; height: 44px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); color: #C9C3BF; display: flex; align-items: center; justify-content: center; transition: border-color .2s, color .2s; }
+    .redes a:hover { border-color: var(--pardo); color: var(--blanco); }
+    .redes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    @media (max-width: 900px) {
+      .portada { padding-top: 32px; gap: 32px; }
+      .lateral { max-width: none; }
+      .leyenda { margin-top: 0; }
+      .mapa-marco { height: 520px; }
     }
-
-    .header-logo { height: 56px; width: auto; flex-shrink: 0; }
-
-    .header-sep {
-      width: 1px;
-      height: 42px;
-      background: var(--border-mid);
-      flex-shrink: 0;
-    }
-
-    .header-text h1 {
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--estructura);
-      line-height: 1.2;
-    }
-
-    .header-text p {
-      font-size: .78rem;
-      color: var(--text-soft);
-      margin-top: .2rem;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-
-    .intro {
-      padding-top: 2rem;
-      padding-bottom: 1.5rem;
-    }
-
-    .intro p {
-      font-size: 1rem;
-      color: var(--text-soft);
-      max-width: 70ch;
-    }
-
-    .intro strong { color: var(--estructura); font-weight: 600; }
-
-    main { flex: 1; padding-bottom: 2.5rem; }
-
-    .map-card {
-      background: var(--white);
-      border: 1px solid var(--border-mid);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
-    .map-card iframe {
-      width: 100%;
-      height: max(520px, 72vh);
-      border: none;
-      display: block;
-    }
-
-    footer {
-      background: var(--estructura);
-      color: rgba(255,255,255,.6);
-      font-size: .78rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: .9rem;
-      padding-top: 1.2rem;
-      padding-bottom: 1.2rem;
-    }
-
-    .footer-logo {
-      height: 30px;
-      opacity: .6;
-      filter: grayscale(1) brightness(2);
-    }
-
-    .footer-social {
-      display: flex;
-      gap: .6rem;
-      margin-left: auto;
-    }
-
-    .social-link {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid rgba(200,169,110,.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(255,255,255,.5);
-      transition: background .2s, color .2s, border-color .2s;
-    }
-
-    .social-link:hover {
-      background: rgba(200,169,110,.15);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .social-link svg {
-      width: 16px;
-      height: 16px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    @media (max-width: 640px) {
-      .header-logo { height: 44px; }
-      .header-text h1 { font-size: 1.1rem; }
-      .map-card iframe { height: 480px; }
+    @media (max-width: 560px) {
+      .marca img { height: 42px; }
+      .marca strong { font-size: 16px; }
+      nav { width: 100%; }
+      .cta { align-self: stretch; justify-content: center; }
+      .buscador { left: 56px; width: calc(100% - 116px); }
+      .buscador input { font-size: 16px; }
+      .redes { margin-left: 0; }
     }
   </style>
 </head>
 <body>
 
+  <div class="franja" aria-hidden="true"></div>
+
   <header>
     <div class="wrap header-inner">
-      <img src="./maps/images/Ayun_Faio.png" alt="Escudo del Ayuntamiento de Fayón" class="header-logo">
-      <div class="header-sep" aria-hidden="true"></div>
-      <div class="header-text">
-        <h1>Polígonos Industriales de Fayón</h1>
-        <p>Vintem · Bugarrech</p>
-      </div>
+      <a class="marca" href="#">
+        <img src="./maps/images/Ayun_Faio.png" alt="Escudo del Ayuntamiento de Fayón">
+        <span>
+          <small>Ayuntamiento de Fayón</small>
+          <strong>Visor de suelo industrial</strong>
+        </span>
+      </a>
+      <nav aria-label="Secciones">
+        <ul>
+          <li><a href="#plano">Plano</a></li>
+          <li><a href="#como">Cómo se usa</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
-  <section class="wrap intro">
-    <p>
-      Plano de los polígonos industriales del municipio.
-      En <strong>Vintem</strong>, pulsa sobre una parcela para ver su propietario, superficie y valor.
-      En <strong>Bugarrech</strong>, pulsa sobre una zona para ver su clasificación urbanística y superficie.
-    </p>
-  </section>
+  <main>
+    <div class="wrap portada">
 
-  <main class="wrap">
-    <div class="map-card">
-      <iframe
-        src="./maps/map_actualizado/index.html"
-        title="Plano interactivo de los polígonos industriales Vintem y Bugarrech de Fayón"
-        allowfullscreen
-      ></iframe>
+      <aside class="lateral">
+        <div class="ajedrez" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <span class="antetitulo">SIG municipal · 2 polígonos</span>
+        <h1>Suelo industrial en Fayón</h1>
+        <p class="entradilla">Consulta sobre el plano las parcelas y zonas de los polígonos del municipio. Elige uno y pulsa sobre el mapa para abrir su ficha.</p>
+
+        <div class="tarjetas" role="group" aria-label="Elegir polígono">
+          <button type="button" class="tarjeta" data-poligono="vintem" aria-pressed="true" aria-controls="plano">
+            <span class="num" aria-hidden="true">01</span>
+            <span>
+              <span class="nombre">Vintem</span>
+              <span class="desc">Pulsa una parcela: propietario, superficie y valor.</span>
+            </span>
+          </button>
+          <button type="button" class="tarjeta" data-poligono="bugarrech" aria-pressed="false" aria-controls="plano">
+            <span class="num" aria-hidden="true">02</span>
+            <span>
+              <span class="nombre">Bugarrech</span>
+              <span class="desc">Pulsa una zona: clasificación urbanística y superficie.</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="descarga">
+          <!-- Colocar el PDF del plano en esta ruta -->
+          <a class="cta" href="./maps/plano-poligonos-fayon.pdf" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Descargar plano en PDF
+          </a>
+          <small>Plano completo de Vintem y Bugarrech · PDF</small>
+        </div>
+
+        <div class="leyenda">
+          <span><i style="background: var(--rojo)"></i>Parcelas Vintem</span>
+          <span><i style="background: var(--pardo)"></i>Zonas Bugarrech</span>
+        </div>
+      </aside>
+
+      <section class="mapa" id="plano" aria-label="Plano interactivo">
+        <div class="mapa-marco">
+          <iframe
+            id="visor"
+            src="./maps/map_actualizado/index.html"
+            title="Plano interactivo de los polígonos industriales Vintem y Bugarrech de Fayón"
+            allowfullscreen
+          ></iframe>
+
+          <div class="buscador">
+            <form role="search" id="form-buscar" autocomplete="off">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#5E5550" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <label for="buscar" class="sr-only">Buscar parcela de Vintem por número o referencia catastral</label>
+              <input id="buscar" type="search" placeholder="Nº de parcela o ref. catastral" aria-controls="resultados">
+              <button type="submit">Buscar</button>
+            </form>
+            <ul class="resultados" id="resultados" hidden aria-live="polite"></ul>
+          </div>
+        </div>
+      </section>
     </div>
+
+    <section class="como" id="como">
+      <div class="wrap como-inner">
+        <h2>Cómo se usa el plano</h2>
+        <div class="paso"><b aria-hidden="true">1</b><p>Elige el polígono, Vintem o Bugarrech, y el plano se centra en él.</p></div>
+        <div class="paso"><b aria-hidden="true">2</b><p>Acerca el plano y pulsa sobre una parcela o una zona, o busca una parcela por su número.</p></div>
+        <div class="paso"><b aria-hidden="true">3</b><p>Se abre su ficha con los datos disponibles.</p></div>
+      </div>
+    </section>
   </main>
 
   <footer>
-    <div class="wrap footer-inner">
-      <img src="./maps/images/Ayun_Faio.png" alt="" class="footer-logo" aria-hidden="true">
-      <span style="white-space: nowrap;">&copy; 2026 Ayuntamiento de Fayón</span>
-      <div class="footer-social" aria-label="Redes sociales">
-        <a href="#" class="social-link" aria-label="Facebook">
-          <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-        </a>
-        <a href="#" class="social-link" aria-label="Instagram">
-          <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor" stroke="none"/></svg>
-        </a>
-        <a href="#" class="social-link" aria-label="X / Twitter">
-          <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke-width="2"/></svg>
-        </a>
+    <div class="wrap pie-inner">
+      <img src="./maps/images/Ayun_Faio.png" alt="" aria-hidden="true">
+      <span>&copy; 2026 Ayuntamiento de Fayón</span>
+      <div class="redes" aria-label="Redes sociales">
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+        <a href="#" aria-label="X / Twitter"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke-width="2"/></svg></a>
       </div>
     </div>
   </footer>
 
+  <script>
+    (function () {
+      var visor = document.getElementById('visor');
+      var tarjetas = document.querySelectorAll('.tarjeta');
+      var form = document.getElementById('form-buscar');
+      var input = document.getElementById('buscar');
+      var lista = document.getElementById('resultados');
+
+      // Acceso al visor Leaflet (misma web). Devuelve null si aún no ha cargado o el navegador lo bloquea.
+      function v() {
+        try {
+          var w = visor.contentWindow;
+          return (w && w.map && w.L) ? w : null;
+        } catch (e) { return null; }
+      }
+
+      var CAPAS_BUGARRECH = [
+        'layer_zer_poligon_simple_10', 'layer_zverde_poligon_simple_9', 'layer_zindustrial_poligon_simple_8',
+        'layer_zequipaments_poligon_simple_7', 'layer_zaparcaments_poligon_simple_6', 'layer_zccc_poligon_simple_5'
+      ];
+
+      function limitesPoligono(w, nombre) {
+        var b = w.L.latLngBounds([]);
+        var capas = nombre === 'vintem' ? ['layer_Parceles_5'] : CAPAS_BUGARRECH;
+        capas.forEach(function (n) {
+          if (w[n] && w[n].getBounds) { var lb = w[n].getBounds(); if (lb.isValid()) b.extend(lb); }
+        });
+        return b.isValid() ? b : null;
+      }
+
+      function elegirPoligono(nombre) {
+        tarjetas.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.poligono === nombre)); });
+        var w = v();
+        if (!w) return;
+        var b = limitesPoligono(w, nombre);
+        if (b) w.map.flyToBounds(b, { padding: [24, 24], duration: 0.8 });
+        if (window.matchMedia('(max-width: 900px)').matches) {
+          document.getElementById('plano').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      tarjetas.forEach(function (t) {
+        t.addEventListener('click', function () { elegirPoligono(t.dataset.poligono); });
+      });
+
+      // Buscador de parcelas de Vintem (número de parcela o referencia catastral)
+      function parcelas(w) {
+        var out = [];
+        var capa = w.layer_Parceles_5;
+        if (capa && capa.eachLayer) capa.eachLayer(function (l) { if (l.feature) out.push(l); });
+        return out;
+      }
+
+      function normal(s) { return String(s == null ? '' : s).trim().toUpperCase(); }
+
+      function buscar(q) {
+        var w = v();
+        if (!w) return null;
+        q = normal(q);
+        if (!q) return [];
+        var exactas = [], parciales = [];
+        parcelas(w).forEach(function (l) {
+          var p = l.feature.properties;
+          var num = normal(p.Nombre_parcela), ref = normal(p.nationalCadastralReference);
+          if (num === q || ref === q) exactas.push(l);
+          else if (num.indexOf(q) === 0 || (q.length >= 4 && ref.indexOf(q) !== -1)) parciales.push(l);
+        });
+        return exactas.concat(parciales).slice(0, 8);
+      }
+
+      function irA(l) {
+        var w = v();
+        if (!w) return;
+        tarjetas.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.poligono === 'vintem')); });
+        w.map.flyToBounds(l.getBounds(), { maxZoom: 19, padding: [40, 40], duration: 0.8 });
+        w.map.once('moveend', function () { l.openPopup(); });
+        lista.hidden = true;
+      }
+
+      function pintar(res) {
+        lista.innerHTML = '';
+        if (res === null) {
+          lista.innerHTML = '<li class="vacio">El plano aún se está cargando. Inténtalo en un momento.</li>';
+        } else if (!res.length) {
+          lista.innerHTML = '<li class="vacio">No hay ninguna parcela de Vintem con ese número o referencia.</li>';
+        } else {
+          res.forEach(function (l) {
+            var p = l.feature.properties;
+            var li = document.createElement('li');
+            var b = document.createElement('button');
+            b.type = 'button';
+            var t = document.createElement('b');
+            t.textContent = 'Parcela ' + (p.Nombre_parcela || '—');
+            var s = document.createElement('span');
+            s.textContent = (p.nationalCadastralReference || '') + (p.area_m2 ? ' · ' + Number(p.area_m2).toLocaleString('es-ES') + ' m²' : '');
+            b.appendChild(t); b.appendChild(s);
+            b.addEventListener('click', function () { irA(l); });
+            li.appendChild(b);
+            lista.appendChild(li);
+          });
+        }
+        lista.hidden = false;
+      }
+
+      input.addEventListener('input', function () {
+        if (!input.value.trim()) { lista.hidden = true; return; }
+        pintar(buscar(input.value));
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var res = buscar(input.value);
+        if (res && res.length) irA(res[0]); else pintar(res);
+      });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { lista.hidden = true; } });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.buscador')) lista.hidden = true; });
+    })();
+  </script>
 </body>
 </html>
