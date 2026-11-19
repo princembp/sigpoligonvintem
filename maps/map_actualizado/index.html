@@ -185,7 +185,6 @@
         <script src="js/L.Control.Layers.Tree.min.js"></script>
         <script src="js/leaflet.rotatedMarker.js"></script>
         <script src="js/leaflet.pattern.js"></script>
-        <script src="js/leaflet-hash.js"></script>
         <script src="js/Autolinker.min.js"></script>
         <script src="js/rbush.min.js"></script>
         <script src="js/labelgun.min.js"></script>
@@ -205,10 +204,12 @@
         <script src="data/Parceles_11.js"></script>
         <script src="data/Parceles_5.js"></script>
         <script>
+        var initialBounds = L.latLngBounds([[41.214245318682025,0.3118816897991604],[41.25068270119979,0.35718170811101146]]);
         var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[41.214245318682025,0.3118816897991604],[41.25068270119979,0.35718170811101146]]);
-        var hash = new L.Hash(map);
+            zoomControl:false, maxZoom:20, minZoom:1,
+            maxBounds: initialBounds.pad(0.05), maxBoundsViscosity: 1.0
+        }).fitBounds(initialBounds);
+        map.setMinZoom(map.getZoom());
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
         // remove popup's row if "visible-with-data"
