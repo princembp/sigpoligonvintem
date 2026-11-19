@@ -12,6 +12,7 @@
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
         <link rel="stylesheet" href="css/leaflet.photon.css">
         <link rel="stylesheet" href="css/leaflet-measure.css">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
         <style>
         html, body, #map {
             width: 100%;
@@ -20,15 +21,16 @@
             margin: 0;
         }
 
-        /* â”€â”€ Paleta institucional Polígon Bugarrech â”€â”€ */
+        /* Paleta de la portada (escudo de Fayón) */
         :root {
-            --accent:      #C8A96E;
-            --accent-dark: #A8864E;
-            --accent-pale: #F7EED8;
-            --base-mid:    #F0E6D3;
-            --estructura:  #1A1A1A;
-            --text-soft:   #5A5250;
-            --border:      rgba(200,169,110,.3);
+            --accent:      #9B2C2C;
+            --accent-dark: #7E141C;
+            --pardo:       #A88476;
+            --accent-pale: #F3F2F0;
+            --base-mid:    #E9E8E6;
+            --estructura:  #1E1A19;
+            --text-soft:   #5E5550;
+            --border:      rgba(30,26,25,.12);
         }
 
         /* Popup */
@@ -39,9 +41,10 @@
             padding: 0;
             overflow: hidden;
         }
+        .popup-bugarrech .leaflet-popup-content-wrapper { border-top-color: var(--pardo); }
         .leaflet-popup-content {
             margin: 0;
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
             font-size: 13px;
             color: var(--estructura);
             min-width: 200px;
@@ -63,7 +66,7 @@
         }
         .leaflet-popup-content table td {
             padding: 6px 10px;
-            border-bottom: 1px solid rgba(200,169,110,.12);
+            border-bottom: 1px solid rgba(30,26,25,.08);
             color: var(--estructura);
             vertical-align: top;
         }
@@ -72,7 +75,7 @@
             font-size: 10px;
             text-transform: uppercase;
             letter-spacing: .05em;
-            color: var(--accent-dark);
+            color: var(--text-soft);
             margin-bottom: 2px;
         }
         .leaflet-popup-tip { background: white; }
@@ -650,7 +653,10 @@
                 '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(139,69,19,0.75);border:1.5px solid rgba(100,50,10,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona &ldquo;estación de biomasa&rdquo;</td></tr>' +
                 '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400 });
+            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            var bordeOriginal;
+            layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
+            layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
         }
 
         function style_zccc_poligon_simple_5_0() {
@@ -688,7 +694,10 @@
                 '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(255,255,0,0.75);border:1.5px solid rgba(180,180,0,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Aparcamientos</td></tr>' +
                 '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400 });
+            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            var bordeOriginal;
+            layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
+            layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
         }
 
         function style_zaparcaments_poligon_simple_6_0() {
@@ -726,7 +735,10 @@
                 '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(100,149,237,0.75);border:1.5px solid rgba(60,100,190,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Equipamientos</td></tr>' +
                 '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400 });
+            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            var bordeOriginal;
+            layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
+            layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
         }
 
         function style_zequipaments_poligon_simple_7_0() {
@@ -764,7 +776,10 @@
                 '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(180,120,220,0.75);border:1.5px solid rgba(130,70,180,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona industrial</td></tr>' +
                 '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400 });
+            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            var bordeOriginal;
+            layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
+            layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
         }
 
         function style_zindustrial_poligon_simple_8_0() {
@@ -802,7 +817,10 @@
                 '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(34,139,34,0.75);border:1.5px solid rgba(20,100,20,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona verde</td></tr>' +
                 '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400 });
+            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            var bordeOriginal;
+            layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
+            layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
         }
 
         function style_zverde_poligon_simple_9_0() {
@@ -840,7 +858,10 @@
                 '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(153,204,153,0.75);border:1.5px solid rgba(100,160,100,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona de energías renovables</td></tr>' +
                 '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400 });
+            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            var bordeOriginal;
+            layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
+            layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
         }
 
         function style_zer_poligon_simple_10_0() {
@@ -936,7 +957,7 @@
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
             layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
             layer.bindPopup(content, { maxHeight: 400 });
-            layer.on('mouseover', function() { layer.setStyle({ fillColor: 'rgba(200,169,110,0.35)', fillOpacity: 1, weight: 2, color: '#A8864E' }); });
+            layer.on('mouseover', function() { layer.setStyle({ fillColor: 'rgba(155,44,44,0.30)', fillOpacity: 1, weight: 2, color: '#9B2C2C' }); });
             layer.on('mouseout', function() { layer.setStyle({ fillColor: 'rgba(255,248,236,0.25)', fillOpacity: 1, weight: 1, color: 'rgba(100,80,40,0.6)' }); });
         }
         function style_Parceles_5_0() {
