@@ -67,7 +67,6 @@
     .ajedrez { display: grid; grid-template-columns: repeat(3, 18px); gap: 3px; }
     .ajedrez span { height: 18px; background: var(--rojo); }
     .ajedrez span:nth-child(even) { background: var(--pardo); }
-    .antetitulo { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--rojo); }
     h1 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(44px, 6vw, 72px); line-height: .92; letter-spacing: -0.035em; }
     .entradilla { margin: -8px 0 0; font-size: 18px; line-height: 1.65; color: var(--texto-2); max-width: 38ch; }
 
@@ -88,22 +87,6 @@
     .tarjeta[data-poligono="bugarrech"] .num { background: var(--pardo); color: var(--tinta); }
     .tarjeta .nombre { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.1; }
     .tarjeta .desc { display: block; font-size: 15px; line-height: 1.5; color: var(--texto-2); margin-top: 4px; }
-
-    .descarga { display: flex; flex-direction: column; gap: 8px; }
-    .cta {
-      align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
-      min-height: 48px; padding: 14px 32px; border-radius: 6px;
-      background: var(--rojo); color: var(--blanco);
-      font-weight: 600; font-size: 16px; letter-spacing: .01em; text-decoration: none;
-      transition: transform .15s ease, box-shadow .15s ease;
-    }
-    .cta:hover { color: var(--blanco); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(155,44,44,.28); }
-    .cta svg { width: 18px; height: 18px; }
-    .descarga small { font-size: 13px; color: var(--texto-2); }
-
-    .leyenda { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--linea); display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--texto-2); }
-    .leyenda span { display: flex; align-items: center; gap: 8px; }
-    .leyenda i { width: 14px; height: 14px; display: inline-block; }
 
     /* Mapa */
     .mapa { flex: 999 1 560px; min-width: 0; }
@@ -146,14 +129,12 @@
     @media (max-width: 900px) {
       .portada { padding-top: 32px; gap: 32px; }
       .lateral { max-width: none; }
-      .leyenda { margin-top: 0; }
       .mapa-marco { height: 520px; }
     }
     @media (max-width: 560px) {
       .marca img { height: 42px; }
       .marca strong { font-size: 16px; }
       nav { width: 100%; }
-      .cta { align-self: stretch; justify-content: center; }
       .buscador { left: 56px; width: calc(100% - 116px); }
       .buscador input { font-size: 16px; }
       .redes { margin-left: 0; }
@@ -187,7 +168,6 @@
 
       <aside class="lateral">
         <div class="ajedrez" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <span class="antetitulo">SIG municipal · 2 polígonos</span>
         <h1>Suelo industrial en Fayón</h1>
         <p class="entradilla">Consulta sobre el plano las parcelas y zonas de los polígonos del municipio. Elige uno y pulsa sobre el mapa para abrir su ficha.</p>
 
@@ -208,19 +188,6 @@
           </button>
         </div>
 
-        <div class="descarga">
-          <!-- Colocar el PDF del plano en esta ruta -->
-          <a class="cta" href="./maps/plano-poligonos-fayon.pdf" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            Descargar plano en PDF
-          </a>
-          <small>Plano completo de Vintem y Bugarrech · PDF</small>
-        </div>
-
-        <div class="leyenda">
-          <span><i style="background: var(--rojo)"></i>Parcelas Vintem</span>
-          <span><i style="background: var(--pardo)"></i>Zonas Bugarrech</span>
-        </div>
       </aside>
 
       <section class="mapa" id="plano" aria-label="Plano interactivo">
@@ -261,7 +228,7 @@
       <span>&copy; 2026 Ayuntamiento de Fayón</span>
       <div class="redes" aria-label="Redes sociales">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
         <a href="#" aria-label="X / Twitter"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20" stroke-width="2"/></svg></a>
       </div>
     </div>
