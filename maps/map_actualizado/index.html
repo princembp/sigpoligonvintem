@@ -933,15 +933,23 @@
             style: style_Parceles_11_0,
         });
         bounds_group.addLayer(layer_Parceles_11);
+        // Plano con cotas de Vintem (23/11/2026). Las parcelas sin número se identifican por fid.
+        var USO_VINTEM_POR_FID = { '9': 'Previsión suelo industrial', '10': 'Nave', '17': 'Previsión zona verde' };
+        var USO_VINTEM_POR_PARCELA = { '75': 'Nave', '78': 'Nave', '79': 'Nave', '80': 'Nave', '81': 'Nave', '82': 'Nave', '84': 'Nave' };
+        var NOTA_VINTEM_POR_FID = { '10': 'Incluye ampliación de 650 m²' };
         function pop_Parceles_5(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><th scope="row">Núm. parcela</th>\
-                    <td>' + (feature.properties['Nombre_parcela'] !== null ? autolinker.link(String(feature.properties['Nombre_parcela']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>\
+            var p = feature.properties;
+            var uso = USO_VINTEM_POR_FID[p['fid']] || USO_VINTEM_POR_PARCELA[p['Nombre_parcela']];
+            var nota = NOTA_VINTEM_POR_FID[p['fid']];
+            var popupContent = '<table>' +
+                    (p['Nombre_parcela'] !== null ? '<tr><th scope="row">Núm. parcela</th><td>' + autolinker.link(String(p['Nombre_parcela'])) + '</td></tr>' : '') +
+                    (uso ? '<tr><th scope="row">Uso</th><td>' + uso + '</td></tr>' : '') + '\
                     <tr><th scope="row">Superficie (m²)</th>\
                     <td>' + (feature.properties['area_m2'] !== null ? autolinker.link(String(feature.properties['area_m2']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>\
                     <tr><td colspan="2"><strong>Propietario: </strong>' + (feature.properties['Propietario'] !== null ? autolinker.link(String(feature.properties['Propietario']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>\
-                    <tr><td colspan="2"><strong>Valor (€): </strong>' + (feature.properties['Valor (€)'] !== null ? autolinker.link(String(feature.properties['Valor (€)']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>\
-                </table>';
+                    <tr><td colspan="2"><strong>Valor (€): </strong>' + (feature.properties['Valor (€)'] !== null ? autolinker.link(String(feature.properties['Valor (€)']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>' +
+                    (nota ? '<tr><td colspan="2"><strong>Nota: </strong>' + nota + '</td></tr>' : '') +
+                '</table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
             layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
             layer.bindPopup(content, { maxHeight: 400 });
