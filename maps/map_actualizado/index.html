@@ -48,6 +48,7 @@
             font-size: 13px;
             color: var(--estructura);
             min-width: 200px;
+            max-width: calc(100vw - 24px);
         }
         .leaflet-popup-content table {
             width: 100%;
@@ -63,6 +64,9 @@
             padding: 5px 10px;
             text-align: left;
             border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            width: 100px;
+            box-sizing: border-box;
         }
         .leaflet-popup-content table td {
             padding: 6px 10px;
@@ -70,7 +74,7 @@
             color: var(--estructura);
             vertical-align: top;
         }
-        .leaflet-popup-content table tr:first-child td { padding-right: 30px; }
+        .leaflet-popup-content table tr:first-child td { padding-right: 34px; }
         .leaflet-popup-content table td strong {
             display: block;
             font-size: 10px;
@@ -100,6 +104,13 @@
             padding: 4px 8px !important;
         }
         .leaflet-popup-close-button:hover { color: var(--accent-dark) !important; }
+        @media (max-width: 400px) {
+            .leaflet-popup-content { max-width: calc(100vw - 20px); }
+            .leaflet-popup-content table th { width: 95px; padding: 5px 8px; }
+            .leaflet-popup-content table td { padding: 6px 8px; }
+            .leaflet-popup-content table tr:first-child td { padding-right: 28px; }
+            .leaflet-popup-close-button { padding: 4px 6px !important; }
+        }
 
         /* Controls zoom */
         .leaflet-control-zoom {
@@ -635,13 +646,19 @@
         });
         bounds_group.addLayer(layer_construccionscad_4);
         map.addLayer(layer_construccionscad_4);
+        var ANCHO_FICHA = 334;
+        // Separador de miles siempre: toLocaleString('es-ES') no agrupa los números de 4 cifras.
+        function formatoMiles(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+        function superficieZona(feature) {
+            var m2 = turf.area(feature);
+            return formatoMiles(m2) + ' m² (' + (m2 / 10000).toFixed(2).replace('.', ',') + ' ha)';
+        }
         function pop_zccc_poligon_simple_5(feature, layer) {
-            var ha = (turf.area(feature) / 10000).toFixed(2);
             var popupContent = '<table>' +
-                '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(139,69,19,0.75);border:1.5px solid rgba(100,50,10,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona &ldquo;estación de biomasa&rdquo;</td></tr>' +
-                '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
+                '<tr><th scope="row">Zona</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(139,69,19,0.75);border:1.5px solid rgba(100,50,10,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Estación de biomasa</td></tr>' +
+                '<tr><th scope="row">Superficie</th><td>' + superficieZona(feature) + '</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA, className: 'popup-bugarrech' });
             var bordeOriginal;
             layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
             layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
@@ -677,12 +694,11 @@
         bounds_group.addLayer(layer_zccc_poligon_simple_5);
         map.addLayer(layer_zccc_poligon_simple_5);
         function pop_zaparcaments_poligon_simple_6(feature, layer) {
-            var ha = (turf.area(feature) / 10000).toFixed(2);
             var popupContent = '<table>' +
-                '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(255,255,0,0.75);border:1.5px solid rgba(180,180,0,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Aparcamientos</td></tr>' +
-                '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
+                '<tr><th scope="row">Zona</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(255,255,0,0.75);border:1.5px solid rgba(180,180,0,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Aparcamientos</td></tr>' +
+                '<tr><th scope="row">Superficie</th><td>' + superficieZona(feature) + '</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA, className: 'popup-bugarrech' });
             var bordeOriginal;
             layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
             layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
@@ -718,12 +734,11 @@
         bounds_group.addLayer(layer_zaparcaments_poligon_simple_6);
         map.addLayer(layer_zaparcaments_poligon_simple_6);
         function pop_zequipaments_poligon_simple_7(feature, layer) {
-            var ha = (turf.area(feature) / 10000).toFixed(2);
             var popupContent = '<table>' +
-                '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(100,149,237,0.75);border:1.5px solid rgba(60,100,190,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Equipamientos</td></tr>' +
-                '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
+                '<tr><th scope="row">Zona</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(100,149,237,0.75);border:1.5px solid rgba(60,100,190,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Equipamientos</td></tr>' +
+                '<tr><th scope="row">Superficie</th><td>' + superficieZona(feature) + '</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA, className: 'popup-bugarrech' });
             var bordeOriginal;
             layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
             layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
@@ -759,12 +774,11 @@
         bounds_group.addLayer(layer_zequipaments_poligon_simple_7);
         map.addLayer(layer_zequipaments_poligon_simple_7);
         function pop_zindustrial_poligon_simple_8(feature, layer) {
-            var ha = (turf.area(feature) / 10000).toFixed(2);
             var popupContent = '<table>' +
-                '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(180,120,220,0.75);border:1.5px solid rgba(130,70,180,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona industrial</td></tr>' +
-                '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
+                '<tr><th scope="row">Zona</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(180,120,220,0.75);border:1.5px solid rgba(130,70,180,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Industrial</td></tr>' +
+                '<tr><th scope="row">Superficie</th><td>' + superficieZona(feature) + '</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA, className: 'popup-bugarrech' });
             var bordeOriginal;
             layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
             layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
@@ -800,12 +814,11 @@
         bounds_group.addLayer(layer_zindustrial_poligon_simple_8);
         map.addLayer(layer_zindustrial_poligon_simple_8);
         function pop_zverde_poligon_simple_9(feature, layer) {
-            var ha = (turf.area(feature) / 10000).toFixed(2);
             var popupContent = '<table>' +
-                '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(34,139,34,0.75);border:1.5px solid rgba(20,100,20,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona verde</td></tr>' +
-                '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
+                '<tr><th scope="row">Zona</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(34,139,34,0.75);border:1.5px solid rgba(20,100,20,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Verde</td></tr>' +
+                '<tr><th scope="row">Superficie</th><td>' + superficieZona(feature) + '</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA, className: 'popup-bugarrech' });
             var bordeOriginal;
             layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
             layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
@@ -841,12 +854,11 @@
         bounds_group.addLayer(layer_zverde_poligon_simple_9);
         map.addLayer(layer_zverde_poligon_simple_9);
         function pop_zer_poligon_simple_10(feature, layer) {
-            var ha = (turf.area(feature) / 10000).toFixed(2);
             var popupContent = '<table>' +
-                '<tr><th scope="row">Clasificación</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(153,204,153,0.75);border:1.5px solid rgba(100,160,100,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Zona de energías renovables</td></tr>' +
-                '<tr><th scope="row">Superficie</th><td>' + ha + ' ha</td></tr>' +
+                '<tr><th scope="row">Zona</th><td><span style=\"display:inline-block;width:10px;height:10px;background:rgba(153,204,153,0.75);border:1.5px solid rgba(100,160,100,1.0);border-radius:2px;margin-right:5px;vertical-align:middle;\"></span>Energías renovables</td></tr>' +
+                '<tr><th scope="row">Superficie</th><td>' + superficieZona(feature) + '</td></tr>' +
                 '</table>';
-            layer.bindPopup(popupContent, { maxHeight: 400, className: 'popup-bugarrech' });
+            layer.bindPopup(popupContent, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA, className: 'popup-bugarrech' });
             var bordeOriginal;
             layer.on('mouseover', function() { bordeOriginal = bordeOriginal || layer.options.color; layer.setStyle({ weight: 3, color: '#FFFFFF' }); });
             layer.on('mouseout', function() { layer.setStyle({ weight: 1.5, color: bordeOriginal }); });
@@ -944,15 +956,15 @@
             var popupContent = '<table>' +
                     (p['Nombre_parcela'] !== null ? '<tr><th scope="row">Núm. parcela</th><td>' + autolinker.link(String(p['Nombre_parcela'])) + '</td></tr>' : '') +
                     (uso ? '<tr><th scope="row">Uso</th><td>' + uso + '</td></tr>' : '') + '\
-                    <tr><th scope="row">Superficie (m²)</th>\
-                    <td>' + (feature.properties['area_m2'] !== null ? autolinker.link(String(feature.properties['area_m2']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>\
+                    <tr><th scope="row">Superficie</th>\
+                    <td>' + (p['area_m2'] !== null ? formatoMiles(p['area_m2']) + ' m²' : '—') + '</td></tr>\
                     <tr><td colspan="2"><strong>Propietario: </strong>' + (feature.properties['Propietario'] !== null ? autolinker.link(String(feature.properties['Propietario']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>\
                     <tr><td colspan="2"><strong>Valor (€): </strong>' + (feature.properties['Valor (€)'] !== null ? autolinker.link(String(feature.properties['Valor (€)']).replace(/'/g, '\'').toLocaleString()) : '—') + '</td></tr>' +
                     (nota ? '<tr><td colspan="2"><strong>Nota: </strong>' + nota + '</td></tr>' : '') +
                 '</table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
             layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+            layer.bindPopup(content, { maxHeight: 400, minWidth: ANCHO_FICHA, maxWidth: ANCHO_FICHA });
             layer.on('mouseover', function() { layer.setStyle({ fillColor: 'rgba(155,44,44,0.30)', fillOpacity: 1, weight: 2, color: '#9B2C2C' }); });
             layer.on('mouseout', function() { layer.setStyle({ fillColor: 'rgba(255,248,236,0.25)', fillOpacity: 1, weight: 1, color: 'rgba(100,80,40,0.6)' }); });
         }
